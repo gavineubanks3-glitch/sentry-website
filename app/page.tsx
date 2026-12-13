@@ -4,11 +4,25 @@ import React, { useState } from "react";
 import SpeedToLeadDemo from "../components/SpeedToLeadDemo";
 
 export default function Home() {
-  const [submitted, setSubmitted] = useState(false);
+    const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSubmitting(true);
+    const formData = new FormData(e.currentTarget);
+    formData.append("access_key", "2d530204-1d17-498c-bb7b-567a5d7e42f2");
+    formData.append("subject", "New Real Estate Strategy Call Inquiry — Sentry");
+
+        const response = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      body: formData,
+    });
+
+    setSubmitting(false);
+    if (response.ok) {
+      setSubmitted(true);
+    }
   };
 
   return (
@@ -514,7 +528,6 @@ export default function Home() {
               Share a few details about your team and lead flow so we can
               confirm fit.
             </p>
-
             {submitted ? (
               <div className="mt-8 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-6 text-sm text-emerald-300">
                 Inquiry received! Our team will reach out shortly to confirm
@@ -531,6 +544,7 @@ export default function Home() {
                       Full Name
                     </label>
                     <input
+                      name="name"
                       required
                       type="text"
                       className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
@@ -541,6 +555,7 @@ export default function Home() {
                       Work Email
                     </label>
                     <input
+                      name="email"
                       required
                       type="email"
                       className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
@@ -554,6 +569,7 @@ export default function Home() {
                       Team or Brokerage
                     </label>
                     <input
+                      name="company"
                       required
                       type="text"
                       className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
@@ -563,7 +579,10 @@ export default function Home() {
                     <label className="block text-xs font-medium text-zinc-300">
                       Primary CRM
                     </label>
-                    <select className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                    <select
+                      name="crm"
+                      className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                    >
                       <option>Follow Up Boss</option>
                       <option>GoHighLevel</option>
                       <option>kvCORE</option>
@@ -577,7 +596,10 @@ export default function Home() {
                   <label className="block text-xs font-medium text-zinc-300">
                     Monthly Inbound Leads
                   </label>
-                  <select className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                  <select
+                    name="lead_volume"
+                    className="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                  >
                     <option>Under 50</option>
                     <option>50 – 150</option>
                     <option>150 – 500</option>
@@ -587,15 +609,17 @@ export default function Home() {
 
                 <button
                   type="submit"
-                  className="w-full rounded-lg bg-emerald-500 py-3 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 transition"
+                  disabled={submitting}
+                  className="w-full rounded-lg bg-emerald-500 py-3 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 transition disabled:opacity-50"
                 >
-                  Check Availability &amp; Book Call
+                  {submitting ? "Sending..." : "Check Availability & Book Call"}
                 </button>
               </form>
             )}
           </div>
         </section>
       </main>
+
 
       {/* Footer */}
       <footer className="border-t border-zinc-900 py-10 text-center text-xs text-zinc-500">
