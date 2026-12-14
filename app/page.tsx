@@ -1,14 +1,22 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import SpeedToLeadDemo from "../components/SpeedToLeadDemo";
 
 export default function Home() {
-    const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [consentAgreed, setConsentAgreed] = useState(false);
+  const [consentError, setConsentError] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!consentAgreed) {
+      setConsentError(true);
+      return;
+    }
+
     setSubmitting(true);
     const formData = new FormData(e.currentTarget);
     formData.append("access_key", "2d530204-1d17-498c-bb7b-567a5d7e42f2");
@@ -76,9 +84,9 @@ export default function Home() {
             </div>
 
             <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl leading-[1.1]">
-              Turn Zillow, IDX, and ad leads into{" "}
-              <span className="text-emerald-400">booked showings</span> in under
-              60 seconds.
+              Respond to every Zillow, IDX, and ad lead in{" "}
+              <span className="text-emerald-400">under 60 seconds</span> — and
+              book the showing automatically.
             </h1>
 
             <p className="mt-6 text-lg leading-relaxed text-zinc-400">
@@ -183,7 +191,7 @@ export default function Home() {
               What We Install
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              One proven engine built for high-volume real estate teams.
+              One purpose-built engine for high-volume real estate teams.
             </h2>
 
             <div className="mt-12 grid gap-6 md:grid-cols-3">
@@ -252,7 +260,7 @@ export default function Home() {
               Productized Scopes
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Simple scopes. Fast 7-day launch.
+              Simple scopes. Fast launch.
             </h2>
 
             <div className="mt-12 grid gap-8 lg:grid-cols-2">
@@ -299,7 +307,7 @@ export default function Home() {
               <div className="flex flex-col justify-between rounded-2xl border-2 border-emerald-500/60 bg-zinc-900/70 p-8 shadow-xl shadow-emerald-500/5">
                 <div>
                   <span className="inline-block rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-semibold text-emerald-400">
-                    Most Popular • Core Productized System
+                    Core System
                   </span>
                   <h3 className="mt-4 text-2xl font-bold text-white">
                     The 60-Second Showing Engine
@@ -376,17 +384,17 @@ export default function Home() {
               Security &amp; Compliance
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Built with strict guardrails so your brokerage stays protected.
+              Built with guardrails designed to protect your brokerage.
             </h2>
 
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {[
                 {
                   title: "Fair Housing & Messaging Guardrails",
-                  desc: "Hard-coded prompt boundaries prevent steering, discriminatory phrasing, or unauthorized legal and lending advice.",
+                  desc: "Prompt boundaries are designed to block steering, discriminatory phrasing, or unauthorized legal and lending advice, with human escalation as a backstop.",
                 },
                 {
-                  title: "TCPA & A2P 10DLC Compliance",
+                  title: "Built for TCPA & A2P 10DLC Requirements",
                   desc: "Built-in opt-in checks, quiet-hour sending windows, and instant STOP-keyword opt-out handling.",
                 },
                 {
@@ -434,6 +442,13 @@ export default function Home() {
 
             <div className="mt-12 grid gap-8 md:grid-cols-2">
               <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
+                <Image
+                  src="/gavin.jpg"
+                  alt="Gavin Eubanks, Co-Founder and CTO"
+                  width={640}
+                  height={800}
+                  className="mb-4 aspect-[4/5] w-40 rounded-xl border border-zinc-700 object-cover"
+                />
                 <h3 className="text-xl font-bold text-white">Gavin Eubanks</h3>
                 <p className="text-sm font-medium text-emerald-400">
                   Co-Founder &amp; Chief Technology Officer
@@ -448,6 +463,13 @@ export default function Home() {
               </div>
 
               <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
+                <Image
+                  src="/jacob.jpg"
+                  alt="Jacob Frank, Co-Founder and CGO"
+                  width={640}
+                  height={800}
+                  className="mb-4 aspect-[4/5] w-40 rounded-xl border border-zinc-700 object-cover"
+                />
                 <h3 className="text-xl font-bold text-white">Jacob Frank</h3>
                 <p className="text-sm font-medium text-emerald-400">
                   Co-Founder &amp; Chief Growth Officer
@@ -607,6 +629,41 @@ export default function Home() {
                   </select>
                 </div>
 
+                <div>
+                  <label className="flex items-start gap-3 text-xs leading-relaxed text-zinc-400">
+                    <input
+                      name="contact_consent"
+                      type="checkbox"
+                      value="yes"
+                      required
+                      checked={consentAgreed}
+                      onChange={(e) => {
+                        setConsentAgreed(e.target.checked);
+                        setConsentError(false);
+                      }}
+                      onInvalid={() => setConsentError(true)}
+                      aria-describedby={
+                        consentError ? "consent-error" : undefined
+                      }
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-500"
+                    />
+                    <span>
+                      I agree to be contacted by Sentry Automation Partners by
+                      email, phone, or text about this inquiry. Message and data
+                      rates may apply. Reply STOP to opt out.
+                    </span>
+                  </label>
+                  {consentError && (
+                    <p
+                      id="consent-error"
+                      role="alert"
+                      className="mt-2 text-xs text-red-400"
+                    >
+                      Please confirm you agree to be contacted.
+                    </p>
+                  )}
+                </div>
+
                 <button
                   type="submit"
                   disabled={submitting}
@@ -616,6 +673,62 @@ export default function Home() {
                 </button>
               </form>
             )}
+          </div>
+        </section>
+
+        {/* Section 9: Contact */}
+        <section className="border-t border-zinc-900 bg-zinc-900/30 py-20">
+          <div className="mx-auto max-w-6xl px-6">
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+              Contact
+            </p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Reach out directly.
+            </h2>
+
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-6">
+                <h3 className="text-base font-semibold text-white">Email</h3>
+                <div className="mt-3 space-y-2 text-sm text-zinc-400">
+                  <a
+                    href="mailto:gavin.eubanks@sentryautomationpartners.com"
+                    className="block break-all hover:text-emerald-400"
+                  >
+                    gavin.eubanks@sentryautomationpartners.com
+                  </a>
+                  <a
+                    href="mailto:jacob.frank@sentryautomationpartners.com"
+                    className="block break-all hover:text-emerald-400"
+                  >
+                    jacob.frank@sentryautomationpartners.com
+                  </a>
+                </div>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-6">
+                <h3 className="text-base font-semibold text-white">Phone</h3>
+                <a
+                  href="tel:7046502507"
+                  className="mt-3 block text-sm text-zinc-400 hover:text-emerald-400"
+                >
+                  704-650-2507
+                </a>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                  Scheduled by appointment via strategy call.
+                </p>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-6">
+                <h3 className="text-base font-semibold text-white">Hours</h3>
+                <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                  7 days a week, 9:00 AM to 6:00 PM ET
+                </p>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-6">
+                <h3 className="text-base font-semibold text-white">Location</h3>
+                <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                  North Carolina, United States. Serving teams nationwide.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
       </main>
